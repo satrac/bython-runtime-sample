@@ -1,0 +1,32 @@
+"""Simple control-flow and f-string sample."""
+
+
+def greet(name: str) -> str {
+    if not name {
+        return "hello, stranger"
+    }
+    # Braces in comments are ignored: { }
+    return f"hello, {name}!"
+}
+
+
+def countdown(start: int) -> list[int] {
+    values: list[int] = []
+    n = start
+    while n > 0 {
+        values.append(n)
+        n -= 1
+    }
+    return values
+}
+
+
+def triage(number: int) -> str {
+    if number < 0 {
+        return "negative"
+    } elif number == 0 {
+        return "zero"
+    } else {
+        return "positive"
+    }
+}

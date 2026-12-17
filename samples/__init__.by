@@ -1,0 +1,3 @@
+"""Sample package loaded from brace-syntax ``.by`` modules at runtime."""
+
+VERSION = "0.1.0"

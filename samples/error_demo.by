@@ -1,0 +1,14 @@
+"""Intentional traceback sample: run with: python3 run.py samples/error_demo.by"""
+
+
+def explode() {
+    data = {"ok": True}
+    if data["ok"] {
+        raise RuntimeError("traceback should point at this line")
+    }
+}
+
+
+if __name__ == "__main__" {
+    explode()
+}

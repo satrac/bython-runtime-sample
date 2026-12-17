@@ -1,0 +1,89 @@
+"""Classes, loops, and literal braces inside a subpackage."""
+
+import math
+from collections.abc import Iterable
+from typing import override
+
+from .plain_geometry import rectangle_diagonal
+
+
+class Shape {
+    name: str
+
+    def __init__(self, name: str) -> None {
+        self.name = name
+    }
+
+    def area(self) -> float {
+        raise NotImplementedError
+    }
+
+    @override
+    def __str__(self) -> str {
+        return f"{self.name}: {self.area():.2f}"
+    }
+}
+
+
+class Circle(Shape) {
+    radius: float
+
+    def __init__(self, radius: float) -> None {
+        super().__init__("circle")
+        self.radius = radius
+    }
+
+    @override
+    def area(self) -> float {
+        return math.pi * self.radius ** 2
+    }
+}
+
+
+class Rectangle(Shape) {
+    width: float
+    height: float
+
+    def __init__(self, width: float, height: float) -> None {
+        super().__init__("rectangle")
+        self.width = width
+        self.height = height
+    }
+
+    @override
+    def area(self) -> float {
+        return self.width * self.height
+    }
+
+    def diagonal(self) -> float {
+        return rectangle_diagonal(self.width, self.height)
+    }
+}
+
+
+DEFAULTS: dict[str, tuple[float, ...]] = {
+    "circle": (2.0,),
+    "rect": (3.0, 4.0),
+}
+
+
+def build_defaults() -> list[Shape] {
+    shapes: list[Shape] = []
+    for name, args in DEFAULTS.items() {
+        if name == "circle" {
+            shapes.append(Circle(args[0]))
+        } else {
+            shapes.append(Rectangle(args[0], args[1]))
+        }
+    }
+    return shapes
+}
+
+
+def describe(shapes: Iterable[Shape]) -> dict[str, list[float]] {
+    summary: dict[str, list[float]] = {}
+    for shape in shapes {
+        summary.setdefault(shape.name, []).append(round(shape.area(), 2))
+    }
+    return summary
+}

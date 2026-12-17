@@ -1,0 +1,26 @@
+"""Literal and string edge cases handled by the tokenizer."""
+
+
+def demo() -> dict[str, object] {
+    tags: set[str] = {"alpha", "beta"}
+    config = {
+        "name": "bracepy",
+        "word": "{ not a suite }",
+        "items": [1, 2, 3],
+    }
+    if config == {"name": "bracepy", "word": "{ not a suite }", "items": [1, 2, 3]} or False {
+        # A comment with braces { } should be ignored.
+        banner = """
+multiline {
+    braces and indentation }
+"""
+        message = f"tags={sorted(tags)} word={config['word']!r}"
+        return {
+            "tags": sorted(tags),
+            "message": message,
+            "banner_has_braces": "{" in banner and "}" in banner,
+        }
+    } else {
+        return {}
+    }
+}

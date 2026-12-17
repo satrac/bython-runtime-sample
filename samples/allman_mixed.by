@@ -1,0 +1,62 @@
+"""Allman-style and mixed K&R/Allman brace-style sample."""
+
+from collections.abc import Iterable
+
+
+def allman_style(value: int) -> str
+{
+    if value < 0
+    {
+        return "negative"
+    }
+
+    # Blank lines and comments may appear between a header and its brace.
+    if value == 0
+    {
+        return "zero"
+    }
+    else
+    {
+        return "positive"
+    }
+}
+
+
+def mixed_style(values: Iterable[int]) -> list[str]
+{
+    result: list[str] = []
+    for value in values
+    {
+        if value < 0 {
+            result.append("negative")
+        }
+        else
+        {
+            result.append("non-negative")
+        }
+    }
+    return result
+}
+
+
+def kr_style(value: int) -> str {
+    if value {
+        return "truthy"
+    } else {
+        return "falsy"
+    }
+}
+
+
+def multiline_header(x: float, y: float) -> str
+{
+    if (
+        x > 0
+        and y > 0
+    )
+    {
+        return "both positive"
+    } else {
+        return "other"
+    }
+}

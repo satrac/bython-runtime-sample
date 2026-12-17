@@ -1,0 +1,34 @@
+"""Main sample; run with: python3 run.py"""
+
+from samples.allman_mixed import allman_style, mixed_style
+from samples.hello import countdown, greet, triage
+from samples.literals import demo as literals_demo
+from samples.shapes import Circle, Rectangle, build_defaults, describe
+
+
+def main() -> None {
+    print(greet("Bython runtime"))
+    print("countdown:", countdown(3))
+    print("triage:", [triage(n) for n in (-2, 0, 5)])
+    print("allman:", [allman_style(n) for n in (-1, 0, 1)])
+    print("mixed:", mixed_style([-2, 3]))
+
+    shapes = build_defaults()
+    shapes.append(Circle(1.5))
+    shapes.append(Rectangle(2.0, 5.5))
+    for shape in shapes {
+        print(shape)
+    }
+    print("areas by type:", describe(shapes))
+    print("3x4 rectangle diagonal:", Rectangle(3.0, 4.0).diagonal())
+
+    literals = literals_demo()
+    print("tags:", literals["tags"])
+    print("message:", literals["message"])
+    print("banner contains braces:", literals["banner_has_braces"])
+}
+
+
+if __name__ == "__main__" {
+    main()
+}

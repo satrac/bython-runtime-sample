@@ -1,0 +1,5 @@
+"""Package sample: re-export names using a relative import."""
+
+from .geometry import Circle, Rectangle, build_defaults, describe
+
+__all__ = ["Circle", "Rectangle", "build_defaults", "describe"]
