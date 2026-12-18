@@ -170,9 +170,11 @@ def classify(value) {
 
 ### Limitations
 
-- One-line suites such as `if x { y() }`, including Allman style split as
-  `if x` then `{ y() }`, are not supported; keep `{` as the only code token on
-  its line for Allman style, or at the end of the header for K&R style.
+- One-line brace suites such as `if x { y() }`, including Allman style split as
+  `if x` then `{ y() }`, are not supported; the translator raises a descriptive
+  `SyntaxError`. Keep `{` as the only code token on its line for Allman style,
+  or at the end of the header for K&R style. Ordinary Python colon one-liners
+  such as `if x: y()` pass through unchanged.
 - Mixing colon/indentation suites with brace suites is not supported.
 - A main `.by` script must be launched through `run.py` (or an equivalent
   launcher), because import hooks only apply to imported modules.

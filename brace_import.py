@@ -235,6 +235,20 @@ def translate(source: str) -> str:
             prev_backslash = False
             continue
 
+        # Allman header followed by an inline body: `if x` then `{ y() }`.
+        if (
+            pending_allman is not None
+            and not expr_stack
+            and fstring_depth == 0
+            and row not in protected_rows
+            and toks
+            and toks[0].type == tokenize.OP
+            and toks[0].string == "{"
+        ):
+            raise SyntaxError(
+                f"line {row}: one-line brace suites are not supported; use ':' for a one-line suite or put '{{' at the end of the header / on its own line"
+            )
+
         # If the pending header was not followed by a standalone '{', it was
         # not an Allman suite after all; process this row normally.
         pending_allman = None
@@ -249,6 +263,7 @@ def translate(source: str) -> str:
             clause_keyword = None
             at_stmt_start = True
         prev_backslash = False
+        row_suite_colon = False
 
         for idx, tok in enumerate(toks):
             is_last = idx == len(toks) - 1
@@ -271,13 +286,25 @@ def translate(source: str) -> str:
                 # brace-suite delimiters.
                 continue
 
+            if tok.type == tokenize.OP and tok.string == ":":
+                if not expr_stack and clause_keyword is not None:
+                    row_suite_colon = True
+                at_stmt_start, clause_keyword = _note_statement_start(
+                    tok, at_stmt_start, clause_keyword, expr_stack
+                )
+                prev_sig = tok
+                continue
+
             if tok.type == tokenize.OP and tok.string == "{":
                 if (
                     not expr_stack
                     and clause_keyword is not None
-                    and is_last
                     and _can_precede_suite_brace(prev_sig)
                 ):
+                    if not is_last:
+                        raise SyntaxError(
+                            f"line {row}: one-line brace suites are not supported; use ':' for a one-line suite or put '{{' at the end of the header / on its own line"
+                        )
                     opens[row].append(tok.start[1])
                     clause_keyword = None
                     at_stmt_start = False
@@ -334,6 +361,7 @@ def translate(source: str) -> str:
         # to see whether the next code line is a standalone '{'.
         if (
             clause_keyword is not None
+            and not row_suite_colon
             and not expr_stack
             and fstring_depth == 0
             and not prev_backslash

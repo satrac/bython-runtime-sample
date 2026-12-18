@@ -160,6 +160,43 @@ def multiline(a, b)
         self.assertEqual(multiline(1, 2), "both")
         self.assertEqual(multiline(1, 0), "other")
 
+    def test_one_line_brace_suite_raises_descriptive_error(self) -> None:
+        samples = [
+            ("if a == b { a += 1 }\n", "line 1"),
+            ("def add(a, b) { return a + b }\n", "line 1"),
+            ('if cfg == {"a": 1} { run() }\n', "line 1"),
+            ("if a == b\n{ a += 1 }\n", "line 2"),
+        ]
+        for source, expected_line in samples:
+            with self.subTest(source=source):
+                with self.assertRaises(SyntaxError) as caught:
+                    brace_import.translate(source)
+                message = str(caught.exception)
+                self.assertIn("one-line brace suites are not supported", message)
+                self.assertIn(expected_line, message)
+                self.assertIn("use ':'", message)
+
+    def test_python_colon_one_liners_pass_through(self) -> None:
+        source = (
+            "def choose(a, b) {\n"
+            "    if a == b: return 1\n"
+            "    else: return 0\n"
+            "}\n"
+            "def double(x): return x * 2\n"
+            "def config(x): return {\"ok\": x}\n"
+            "if double(2) == 4: value = 'ok'\n"
+            "else: value = 'bad'\n"
+        )
+        translated = brace_import.translate(source)
+        self.assertEqual(len(source.splitlines()), len(translated.splitlines()))
+        namespace: dict = {}
+        exec(compile(translated, "colon.by", "exec"), namespace)
+        self.assertEqual(namespace["choose"](1, 1), 1)
+        self.assertEqual(namespace["choose"](1, 2), 0)
+        self.assertEqual(namespace["double"](3), 6)
+        self.assertEqual(namespace["config"](7), {"ok": 7})
+        self.assertEqual(namespace["value"], "ok")
+
     def test_traceback_uses_original_filename_and_line(self) -> None:
         source = """def explode() {
     data = {"ok": True}
